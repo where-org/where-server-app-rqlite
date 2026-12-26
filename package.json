@@ -1,0 +1,26 @@
+{
+  "name": "@where-org/where-server-app-rqlite",
+  "version": "0.1.0",
+  "description": "rqlite app module for where-server",
+  "license": "MIT",
+  "author": "masafumi sasahara <masafumi@sasahara.io> (https://github.com/masafumi-sasahara/)",
+  "homepage": "https://where-org.com/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/where-org/where-server-app-rqlite.git"
+  },
+  "keywords": [
+    "where-server",
+    "where-server-app-module",
+    "rqlite"
+  ],
+  "type": "module",
+  "main": "index.js",
+  "files": [
+    "lib/",
+    "index.js"
+  ],
+  "dependencies": {
+    "rqlite-js": "^3.0.2"
+  }
+}
