@@ -1,0 +1,60 @@
+name: Test
+
+on:
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      ref:
+        description: 'Ref to test (e.g. refs/tags/v1.0.0)'
+        type: string
+        required: true
+    secrets:
+      TESTER_DEPLOY_KEY:
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      rqlite:
+        image: rqlite/rqlite:10.10.2
+        ports:
+          - 4001:4001
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
+          path: module/server/where-server-app-rqlite
+          persist-credentials: false
+
+      - uses: actions/checkout@v7
+        with:
+          repository: where-org/where-tester
+          ssh-key: ${{ secrets.TESTER_DEPLOY_KEY }}
+          path: tester
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      - name: Install where-server-app-rqlite
+        working-directory: module/server/where-server-app-rqlite
+        run: npm install
+
+      - name: Install where-tester
+        working-directory: tester
+        run: npm install
+
+      - name: Wait for rqlite
+        run: curl --silent --show-error --fail --retry 30 --retry-delay 1 --retry-all-errors http://127.0.0.1:4001/readyz
+
+      - name: Test
+        working-directory: tester
+        env:
+          WHERE_LOCAL: server-app-rqlite
+          TEST_RQLITE: http://127.0.0.1:4001
+        run: npm run release -- suites/module/server/app-rqlite
